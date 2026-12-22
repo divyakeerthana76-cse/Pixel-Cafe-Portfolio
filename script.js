@@ -28,7 +28,6 @@ const brewTiger = document.querySelector(".brew-tiger");
 const brewMenu = document.querySelector(".brew-menu");
 const goldenRecipeButton = document.querySelector(".golden-recipe");
 const goldenRecipeNote = document.querySelector("#golden-note");
-const brewInvitation = document.querySelector("#brew-invitation");
 const introMessages = [
   { at: 0, text: "Waking up the café..." },
   { at: 650, text: "Brewing creativity..." },
@@ -70,23 +69,6 @@ const mascotMessages = [
 
 document.documentElement.classList.add("js-enabled");
 yearLabel.textContent = new Date().getFullYear();
-
-function introWasPlayed() {
-  try {
-    return sessionStorage.getItem("divya-cafe-intro-played") === "yes";
-  } catch (error) {
-    if (error.name === "SecurityError") return false;
-    throw error;
-  }
-}
-
-function markIntroPlayed() {
-  try {
-    sessionStorage.setItem("divya-cafe-intro-played", "yes");
-  } catch (error) {
-    if (error.name !== "SecurityError") throw error;
-  }
-}
 
 function finishIntro() {
   if (!introActive) return;
@@ -131,11 +113,8 @@ function playIntro(returnFocusTarget = document.querySelector("#hero-title")) {
 if (reduceMotion) {
   replayIntroButton.hidden = true;
   document.body.classList.add("cafe-active");
-} else if (!introWasPlayed()) {
-  markIntroPlayed();
-  playIntro();
 } else {
-  document.body.classList.add("cafe-active");
+  playIntro();
 }
 
 skipIntroButton.addEventListener("click", finishIntro);
@@ -150,9 +129,9 @@ function showCafeToast(message) {
   }, 2400);
 }
 
-function updateBrewDisplay(message, progress) {
-  machineOutput.textContent = message;
-  machineTerminal.textContent = message;
+function updateBrewDisplay(message, progress, displayMessage = message) {
+  machineOutput.textContent = displayMessage;
+  machineTerminal.textContent = displayMessage;
   brewStatus.textContent = message;
   brewProgress.setAttribute("aria-valuenow", String(progress));
 }
@@ -170,9 +149,7 @@ function finishBrew(runId) {
   void cupCountLabel.offsetWidth;
   cupCountLabel.classList.add("is-counting");
   cupCountTimer = window.setTimeout(() => cupCountLabel.classList.remove("is-counting"), 450);
-  brewInvitation.hidden = false;
-  brewInvitation.classList.add("is-visible");
-  updateBrewDisplay(`Your next big idea is brewing. ${selectedDrink} is ready!`, 100);
+  updateBrewDisplay(`Your next big idea is brewing. ${selectedDrink} is ready!`, 100, `${selectedDrink.toUpperCase()} READY`);
 }
 
 function startBrew() {
@@ -181,8 +158,6 @@ function startBrew() {
   brewRunId += 1;
   const runId = brewRunId;
   brewStation.classList.remove("is-complete", "is-brewing", "is-pouring", "has-cup");
-  brewInvitation.hidden = true;
-  brewInvitation.classList.remove("is-visible");
   void brewStation.offsetWidth;
   brewStation.classList.add("is-brewing", "has-cup");
   updateBrewDisplay("INITIALIZING BREWING SYSTEM...", 0);
@@ -416,7 +391,7 @@ if (reduceMotion || !("IntersectionObserver" in window)) {
 function createCursorPixel(x, y, energy, burst = false) {
   if (activeCursorPixels >= 22) return;
   const pixel = document.createElement("span");
-  const colors = ["#73e5de", "#b981f3", "#f2cb68", "#f28a92", "#b1dfb9"];
+  const colors = ["#d99a55", "#6e9a73", "#c87555", "#e7c77f", "#547f72"];
   const direction = Math.random() * Math.PI * 2;
   const distance = (burst ? 18 : 5) + Math.random() * (burst ? 40 : 18) * energy;
   const size = 3 + Math.random() * (burst ? 5 : 3);
